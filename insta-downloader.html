@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaGet — Instagram Downloader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080810;
+    --surface: #0f0f1a;
+    --surface2: #16162a;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f0f8;
+    --muted: #6e6e8a;
+    --g1: #833AB4;
+    --g2: #E1306C;
+    --g3: #F77737;
+    --g4: #FCAF45;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(ellipse, rgba(131,58,180,0.12) 0%, rgba(225,48,108,0.06) 40%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  /* Hero */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px 60px;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 6vw, 68px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+  }
+
+  .grad-text {
+    background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 440px;
+    line-height: 1.6;
+    margin-bottom: 52px;
+  }
+
+  /* Input card */
+  .input-card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    box-shadow: 0 0 0 1px rgba(131,58,180,0.1), 0 40px 80px rgba(0,0,0,0.4);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .input-card:focus-within {
+    box-shadow: 0 0 0 2px rgba(225,48,108,0.3), 0 40px 80px rgba(0,0,0,0.4);
+  }
+
+  .url-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  .url-input::placeholder { color: var(--muted); }
+
+  .paste-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .paste-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+
+  .dl-btn {
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    border: none;
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.25s;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dl-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.2s;
+  }
+
+  .dl-btn:hover::before { background: rgba(255,255,255,0.08); }
+  .dl-btn:active { transform: scale(0.98); }
+  .dl-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Content types pills */
+  .types-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .type-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .type-pill span { font-size: 14px; }
+
+  /* Result section */
+  #result {
+    width: 100%;
+    max-width: 680px;
+    margin-top: 28px;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .result-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .result-type-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: #fff;
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .media-preview {
+    position: relative;
+    background: #000;
+    max-height: 380px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .media-preview img,
+  .media-preview video {
+    max-width: 100%;
+    max-height: 380px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .download-options {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .download-options-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .dl-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    gap: 12px;
+  }
+
+  .dl-option:hover {
+    border-color: rgba(225,48,108,0.4);
+    background: rgba(225,48,108,0.05);
+    transform: translateX(2px);
+  }
+
+  .dl-option-info { display: flex; align-items: center; gap: 12px; flex: 1; }
+
+  .dl-option-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .dl-option-label { font-size: 14px; font-weight: 500; }
+  .dl-option-meta { font-size: 12px; color: var(--muted); }
+
+  .dl-arrow {
+    font-size: 18px;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .dl-option:hover .dl-arrow { color: var(--g2); transform: translateX(4px); }
+
+  /* Loading */
+  .loader {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 24px;
+  }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(225,48,108,0.2);
+    border-top-color: var(--g2);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-box {
+    display: none;
+    padding: 18px 22px;
+    background: rgba(253,29,29,0.06);
+    border: 1px solid rgba(253,29,29,0.2);
+    border-radius: 14px;
+    font-size: 14px;
+    color: #ff6b6b;
+    line-height: 1.5;
+    margin-top: 16px;
+    max-width: 680px;
+  }
+
+  /* Features section */
+  .features {
+    padding: 80px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 24px;
+    transition: all 0.3s;
+  }
+
+  .feat-card:hover {
+    border-color: rgba(131,58,180,0.3);
+    transform: translateY(-2px);
+  }
+
+  .feat-icon { font-size: 28px; margin-bottom: 16px; }
+
+  .feat-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .feat-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* Footer */
+  footer {
+    padding: 28px 40px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* Multiple media results */
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .media-thumb {
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: #000;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .media-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-thumb-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    color: #fff;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 20px 20px; }
+    .hero { padding: 60px 20px 40px; }
+    .dl-btn { padding: 14px 20px; font-size: 13px; }
+    .features { padding: 60px 20px; }
+    footer { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="logo" href="#">
+      <div class="logo-icon">📸</div>
+      <span class="logo-text">InstaGet</span>
+    </a>
+    <span class="badge">Free · No Login</span>
+  </header>
+
+  <main class="hero">
+    <div class="hero-eyebrow">Instagram Downloader</div>
+    <h1>Download Any<br><span class="grad-text">Instagram Content</span></h1>
+    <p class="hero-sub">Reels, Photos, Stories, Carousels, Audio — paste any Instagram link and download instantly.</p>
+
+    <div class="input-card">
+      <input class="url-input" type="url" id="urlInput"
+        placeholder="https://www.instagram.com/reel/..." autocomplete="off" />
+      <button class="paste-btn" onclick="pasteFromClipboard()">📋 Paste</button>
+      <button class="dl-btn" id="fetchBtn" onclick="fetchContent()">Download ↓</button>
+    </div>
+
+    <div class="types-row">
+      <div class="type-pill"><span>🎬</span> Reels</div>
+      <div class="type-pill"><span>🖼️</span> Photos</div>
+      <div class="type-pill"><span>📖</span> Stories</div>
+      <div class="type-pill"><span>🎵</span> Audio</div>
+      <div class="type-pill"><span>🗂️</span> Carousel</div>
+      <div class="type-pill"><span>📹</span> IGTV</div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <span>Fetching content...</span>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div id="result"></div>
+  </main>
+
+  <section class="features">
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Instant Download</div>
+        <div class="feat-desc">No registration, no wait. Paste a link and your file is ready in seconds.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎯</div>
+        <div class="feat-title">All Content Types</div>
+        <div class="feat-desc">Works with Reels, Photos, Stories, Carousels, IGTV and audio tracks.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Private & Safe</div>
+        <div class="feat-desc">Your data stays yours. We don't store links, content or any personal info.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📱</div>
+        <div class="feat-title">HD Quality</div>
+        <div class="feat-desc">Download videos and images in the highest available resolution, always.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>InstaGet is not affiliated with Instagram or Meta &nbsp;·&nbsp;
+       <a href="#">Privacy</a> &nbsp;·&nbsp;
+       Use responsibly &amp; only download content you own or have permission to download.
+    </p>
+  </footer>
+
+</div>
+
+<script>
+// ─── Paste helper ─────────────────────────────────────────────────────────────
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('urlInput').value = text;
+  } catch {
+    document.getElementById('urlInput').focus();
+    document.execCommand('paste');
+  }
+}
+
+// ─── URL validation ───────────────────────────────────────────────────────────
+function isValidIGUrl(url) {
+  return /instagram\.com\/(p|reel|tv|stories|s)\//i.test(url) ||
+         /instagram\.com\/[^/]+\/(reel|p|tv)\//i.test(url);
+}
+
+// ─── Detect content type from URL ─────────────────────────────────────────────
+function detectType(url) {
+  if (/\/reel\//i.test(url)) return { label: 'Reel', icon: '🎬' };
+  if (/\/tv\//i.test(url))   return { label: 'IGTV', icon: '📹' };
+  if (/\/stories\//i.test(url)) return { label: 'Story', icon: '📖' };
+  if (/\/p\//i.test(url))   return { label: 'Post', icon: '🖼️' };
+  return { label: 'Content', icon: '📸' };
+}
+
+// ─── Show/hide helpers ────────────────────────────────────────────────────────
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.innerHTML = '⚠️ &nbsp;' + msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('errorBox').style.display = 'none';
+}
+
+function setLoading(on) {
+  document.getElementById('loader').style.display = on ? 'flex' : 'none';
+  document.getElementById('fetchBtn').disabled = on;
+  document.getElementById('result').style.display = 'none';
+}
+
+// ─── Build result card ────────────────────────────────────────────────────────
+function renderResult(data, url) {
+  const type = detectType(url);
+  const container = document.getElementById('result');
+
+  // Build download options
+  let optionsHTML = '';
+
+  if (data.url) {
+    optionsHTML += buildOption(data.url, '🎬', 'Video', 'HD Quality', 'Download Video');
+  }
+
+  if (data.thumbnail || data.thumbnail_url) {
+    const thumb = data.thumbnail || data.thumbnail_url;
+    optionsHTML += buildOption(thumb, '🖼️', 'Thumbnail', 'JPEG Image', 'Download Thumbnail');
+  }
+
+  // Multiple media (carousel)
+  if (data.medias && data.medias.length > 0) {
+    data.medias.forEach((m, i) => {
+      const icon = m.type === 'video' ? '🎬' : '🖼️';
+      const label = m.type === 'video' ? `Video ${i+1}` : `Image ${i+1}`;
+      const quality = m.quality || (m.type === 'video' ? 'HD' : 'Full Res');
+      optionsHTML += buildOption(m.url, icon, label, quality, `Download ${label}`);
+    });
+  }
+
+  // If we have a direct URL but no medias array
+  if (!optionsHTML) {
+    optionsHTML = buildOption(url, type.icon, type.label, 'Original', 'Open on Instagram');
+  }
+
+  container.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <span class="result-type-badge">${type.icon} ${type.label}</span>
+        <span class="result-title">${data.title || 'Instagram Content'}</span>
+      </div>
+      ${data.thumbnail || data.thumbnail_url ? `
+        <div class="media-preview">
+          <img src="${data.thumbnail || data.thumbnail_url}" alt="Preview"
+               onerror="this.parentElement.style.display='none'" />
+        </div>` : ''}
+      <div class="download-options">
+        <div class="download-options-label">Available Downloads</div>
+        ${optionsHTML}
+      </div>
+    </div>`;
+
+  container.style.display = 'block';
+}
+
+function buildOption(url, icon, label, meta, ariaLabel) {
+  return `
+    <a class="dl-option" href="${url}" download target="_blank" rel="noopener" aria-label="${ariaLabel}">
+      <div class="dl-option-info">
+        <div class="dl-option-icon">${icon}</div>
+        <div>
+          <div class="dl-option-label">${label}</div>
+          <div class="dl-option-meta">${meta}</div>
+        </div>
+      </div>
+      <span class="dl-arrow">→</span>
+    </a>`;
+}
+
+// ─── Fetch via multiple free APIs ─────────────────────────────────────────────
+async function tryAPI(url) {
+  const encoded = encodeURIComponent(url);
+
+  // API 1 — instavideosave (via allorigins CORS proxy)
+  try {
+    const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://instavideosave.net/api?url=' + url)}`;
+    const r = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && (d.url || d.medias || d.links)) return d;
+    }
+  } catch {}
+
+  // API 2 — snapinsta style via allorigins
+  try {
+    const proxy2 = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://savevideo.me/api/?url=' + url)}`;
+    const r2 = await fetch(proxy2, { signal: AbortSignal.timeout(8000) });
+    if (r2.ok) {
+      const d2 = await r2.json();
+      if (d2 && (d2.url || d2.medias)) return d2;
+    }
+  } catch {}
+
+  // API 3 — instavid.net
+  try {
+    const proxy3 = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://instvid.net/api/?url=' + url)}`;
+    const r3 = await fetch(proxy3, { signal: AbortSignal.timeout(8000) });
+    if (r3.ok) {
+      const text = await r3.text();
+      const d3 = JSON.parse(text);
+      if (d3 && (d3.url || d3.medias)) return d3;
+    }
+  } catch {}
+
+  return null;
+}
+
+// ─── Build fallback links card ────────────────────────────────────────────────
+function renderFallback(url) {
+  const container = document.getElementById('result');
+  const services = [
+    { name: 'SnapInsta', href: `https://snapinsta.app/?url=${encodeURIComponent(url)}`, icon: '⚡' },
+    { name: 'SaveIG', href: `https://saveig.app/?url=${encodeURIComponent(url)}`, icon: '💾' },
+    { name: 'InstaDownloader', href: `https://instadownloader.co/?url=${encodeURIComponent(url)}`, icon: '📥' },
+    { name: 'SSInstagram', href: `https://ssinsta.com/?url=${encodeURIComponent(url)}`, icon: '🎯' },
+  ];
+
+  container.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <span class="result-type-badge">🔗 Ready</span>
+        <span class="result-title">Click a service below to download</span>
+      </div>
+      <div class="download-options">
+        <div class="download-options-label">Choose a downloader</div>
+        ${services.map(s => `
+          <a class="dl-option" href="${s.href}" target="_blank" rel="noopener">
+            <div class="dl-option-info">
+              <div class="dl-option-icon">${s.icon}</div>
+              <div>
+                <div class="dl-option-label">${s.name}</div>
+                <div class="dl-option-meta">Free · Opens in new tab</div>
+              </div>
+            </div>
+            <span class="dl-arrow">→</span>
+          </a>`).join('')}
+      </div>
+    </div>`;
+
+  container.style.display = 'block';
+}
+
+// ─── Main handler ─────────────────────────────────────────────────────────────
+async function fetchContent() {
+  const url = document.getElementById('urlInput').value.trim();
+
+  hideError();
+
+  if (!url) {
+    showError('Please paste an Instagram URL first.');
+    return;
+  }
+
+  if (!isValidIGUrl(url)) {
+    showError('That doesn\'t look like a valid Instagram URL. Make sure it starts with <strong>instagram.com/reel/</strong>, <strong>instagram.com/p/</strong>, <strong>instagram.com/stories/</strong>, etc.');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const data = await tryAPI(url);
+
+    if (data && (data.url || data.medias)) {
+      renderResult(data, url);
+    } else {
+      // Fallback: direct links to trusted services
+      renderFallback(url);
+    }
+  } catch (e) {
+    renderFallback(url);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ─── Enter key support ────────────────────────────────────────────────────────
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') fetchContent();
+});
+
+// ─── Auto-paste on focus if clipboard has IG link ─────────────────────────────
+document.getElementById('urlInput').addEventListener('focus', async () => {
+  if (document.getElementById('urlInput').value) return;
+  try {
+    const t = await navigator.clipboard.readText();
+    if (isValidIGUrl(t)) document.getElementById('urlInput').value = t;
+  } catch {}
+});
+</script>
+</body>
+</html>
